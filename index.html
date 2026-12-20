@@ -46,7 +46,7 @@
         <div class="p-4 border-t border-gray-800 flex items-center justify-between text-sm text-gray-400">
             <span class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span id="providerLabel">Free Engine Active</span>
+                <span>Groq SuperSpeed ⚡</span>
             </span>
             <button type="button" onclick="clearChatHistory()" class="hover:text-red-400 transition" title="Clear Chat">
                 <i class="fa-solid fa-trash"></i>
@@ -89,57 +89,28 @@
                     <i class="fa-solid fa-paper-plane text-xs"></i>
                 </button>
             </form>
-            <p class="text-[11px] text-center text-gray-500 mt-2">100% Free • Uncensored Mode Enabled • No Waiting Queue</p>
+            <p class="text-[11px] text-center text-gray-500 mt-2">100% Free • Uncensored Mode • Fast Response</p>
         </div>
     </main>
 
-    <!-- SIMPLIFIED SETTINGS MODAL -->
+    <!-- SETTINGS MODAL -->
     <div id="settingsModal" style="display: none;" class="fixed inset-0 bg-black/80 backdrop-blur-sm items-center justify-center z-50 p-4">
         <div class="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md p-6 space-y-5 shadow-2xl">
             <div class="flex justify-between items-center pb-2 border-b border-gray-800">
                 <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-microchip text-indigo-400"></i> إعدادات الذكاء الاصطناعي
+                    <i class="fa-solid fa-microchip text-indigo-400"></i> إعدادات المفتاح
                 </h3>
                 <button type="button" onclick="closeSettingsModal()" class="text-gray-400 hover:text-white text-xl cursor-pointer">&times;</button>
             </div>
             
-            <!-- Provider Radio Cards -->
-            <div class="space-y-3">
-                <label class="text-xs font-semibold text-gray-400 uppercase">اختر نوع السيرفر الذي تريده:</label>
-                
-                <!-- Option 1: 100% Free Direct -->
-                <div onclick="selectProviderUI('free')" id="card-free" class="p-3.5 rounded-xl border border-indigo-500 bg-indigo-600/10 cursor-pointer transition flex items-start gap-3">
-                    <input type="radio" name="providerOption" id="radio-free" value="free" checked class="mt-1 text-indigo-600">
-                    <div>
-                        <h4 class="font-bold text-sm text-white">⭐ سيرفر مجاني مباشر (شغال فوراً)</h4>
-                        <p class="text-xs text-gray-400 mt-0.5">لا يحتاج أي مفتاح أو تسجيل، شغال تلقائياً وبدون أي قيود.</p>
-                    </div>
-                </div>
-
-                <!-- Option 2: Groq -->
-                <div onclick="selectProviderUI('groq')" id="card-groq" class="p-3.5 rounded-xl border border-gray-800 bg-gray-800/40 hover:bg-gray-800/80 cursor-pointer transition flex items-start gap-3">
-                    <input type="radio" name="providerOption" id="radio-groq" value="groq" class="mt-1 text-indigo-600">
-                    <div>
-                        <h4 class="font-bold text-sm text-white">⚡ Groq Cloud (سرعة خارقة)</h4>
-                        <p class="text-xs text-gray-400 mt-0.5">سريع جداً (يحتاج فقط لصق مفتاحك gsk_)</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Groq API Key Input Box (Only visible if Groq selected) -->
-            <div id="groqKeyBox" style="display: none;" class="pt-2">
+            <div class="pt-2">
                 <label class="text-xs font-semibold text-gray-400 uppercase">مفتاح Groq API Key:</label>
                 <input type="password" id="groqApiKeyInput" placeholder="gsk_..." class="w-full bg-gray-800 border border-gray-700 rounded-lg p-2.5 mt-1 text-sm text-white">
             </div>
             
-            <div class="flex justify-between items-center pt-3 border-t border-gray-800">
-                <button type="button" onclick="resetFactorySettings()" class="text-xs text-red-400 hover:underline">
-                    إعادة ضبط المصنع
-                </button>
-                <div class="flex gap-2">
-                    <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 text-sm text-gray-400 hover:text-white cursor-pointer">إلغاء</button>
-                    <button type="button" onclick="saveNewSettings()" class="px-5 py-2 text-sm bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium cursor-pointer">حفظ</button>
-                </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-gray-800">
+                <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 text-sm text-gray-400 hover:text-white cursor-pointer">إلغاء</button>
+                <button type="button" onclick="saveNewSettings()" class="px-5 py-2 text-sm bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium cursor-pointer">حفظ</button>
             </div>
         </div>
     </div>
@@ -205,43 +176,11 @@
         let characters = JSON.parse(localStorage.getItem('nexus_chars')) || DEFAULT_CHARACTERS;
         let activeCharId = characters[0]?.id || '1';
         let chatHistories = JSON.parse(localStorage.getItem('nexus_chats')) || {};
-
-        // تنظيف وحفظ نمط العمل
-        let userMode = localStorage.getItem('nexus_mode') || 'free'; 
         let savedGroqKey = localStorage.getItem('nexus_groq_key') || '';
 
         function init() {
             renderCharacters();
             loadActiveCharacter();
-            updateLabel();
-        }
-
-        function updateLabel() {
-            const label = document.getElementById('providerLabel');
-            if (userMode === 'groq') {
-                label.innerText = 'Groq SuperSpeed ⚡';
-            } else {
-                label.innerText = 'Free Direct Engine ⭐';
-            }
-        }
-
-        function selectProviderUI(mode) {
-            document.getElementById('radio-free').checked = (mode === 'free');
-            document.getElementById('radio-groq').checked = (mode === 'groq');
-
-            const cardFree = document.getElementById('card-free');
-            const cardGroq = document.getElementById('card-groq');
-            const groqBox = document.getElementById('groqKeyBox');
-
-            if (mode === 'free') {
-                cardFree.className = "p-3.5 rounded-xl border border-indigo-500 bg-indigo-600/10 cursor-pointer transition flex items-start gap-3";
-                cardGroq.className = "p-3.5 rounded-xl border border-gray-800 bg-gray-800/40 hover:bg-gray-800/80 cursor-pointer transition flex items-start gap-3";
-                groqBox.style.display = 'none';
-            } else {
-                cardGroq.className = "p-3.5 rounded-xl border border-indigo-500 bg-indigo-600/10 cursor-pointer transition flex items-start gap-3";
-                cardFree.className = "p-3.5 rounded-xl border border-gray-800 bg-gray-800/40 hover:bg-gray-800/80 cursor-pointer transition flex items-start gap-3";
-                groqBox.style.display = 'block';
-            }
         }
 
         function renderCharacters() {
@@ -315,6 +254,12 @@
             const message = input.value.trim();
             if (!message) return;
 
+            if (!savedGroqKey) {
+                alert("يرجى لصق مفتاح Groq الخاص بك من خلال الإعدادات ⚙️");
+                openSettingsModal();
+                return;
+            }
+
             const history = chatHistories[activeCharId];
             history.push({ role: 'user', content: message });
             input.value = '';
@@ -347,47 +292,26 @@
                     ...cleanHistory
                 ];
 
-                let reply = "";
+                // النموذج المضمون والشغال عالمياً لجميع حسابات Groq المجانية
+                const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${savedGroqKey.trim()}`
+                    },
+                    body: JSON.stringify({
+                        model: 'llama-3.1-8b-instant',
+                        messages: messagesPayload,
+                        temperature: 0.85
+                    })
+                });
 
-                // التنفيذ حسب النمط المختار
-                if (userMode === 'groq') {
-                    if (!savedGroqKey) throw new Error("يرجى إدخال مفتاح Groq الخاص بك من الإعدادات ⚙️");
-                    
-                    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${savedGroqKey.trim()}`
-                        },
-                        body: JSON.stringify({
-                            model: 'llama-3.3-70b-versatile',
-                            messages: messagesPayload,
-                            temperature: 0.85
-                        })
-                    });
-
-                    const data = await response.json();
-                    if (!response.ok || data.error) {
-                        throw new Error(data.error?.message || "فشل الاتصال بسيرفر Groq");
-                    }
-                    reply = data.choices[0].message.content;
-
-                } else {
-                    // السيرفر المباشر المجاني المفتوح (Pollinations Direct)
-                    const response = await fetch('https://text.pollinations.ai/', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            messages: messagesPayload,
-                            model: 'mistral',
-                            seed: Math.floor(Math.random() * 100000)
-                        })
-                    });
-
-                    if (!response.ok) throw new Error("السيرفر المجاني مشغول حالياً، أعد المحاولة بعد لحظات.");
-                    reply = await response.text();
+                const data = await response.json();
+                if (!response.ok || data.error) {
+                    throw new Error(data.error?.message || "فشل الاتصال بـ Groq");
                 }
-
+                
+                const reply = data.choices[0].message.content;
                 history.push({ role: 'assistant', content: reply });
                 saveChats();
 
@@ -421,7 +345,6 @@
 
         // Modals
         function openSettingsModal() {
-            selectProviderUI(userMode);
             document.getElementById('groqApiKeyInput').value = savedGroqKey;
             document.getElementById('settingsModal').style.display = 'flex';
         }
@@ -431,32 +354,10 @@
         }
 
         function saveNewSettings() {
-            const isGroq = document.getElementById('radio-groq').checked;
-            userMode = isGroq ? 'groq' : 'free';
             savedGroqKey = document.getElementById('groqApiKeyInput').value.trim();
-
-            localStorage.setItem('nexus_mode', userMode);
             localStorage.setItem('nexus_groq_key', savedGroqKey);
-
-            // مسح أي كونفيج قديم مشوه
-            localStorage.removeItem('nexus_config');
-
-            updateLabel();
             closeSettingsModal();
-            alert("تم حفظ الإعدادات بنجاح!");
-        }
-
-        function resetFactorySettings() {
-            if (confirm("هل تريد إعادة ضبط إعدادات السيرفر إلى الوضع التلقائي المجاني؟")) {
-                localStorage.removeItem('nexus_mode');
-                localStorage.removeItem('nexus_groq_key');
-                localStorage.removeItem('nexus_config');
-                userMode = 'free';
-                savedGroqKey = '';
-                updateLabel();
-                closeSettingsModal();
-                alert("تمت استعادة الضبط التلقائي بنجاح!");
-            }
+            alert("تم حفظ المفتاح بنجاح!");
         }
 
         function openCharacterModal() { document.getElementById('characterModal').style.display = 'flex'; }
